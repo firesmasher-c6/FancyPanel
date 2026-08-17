@@ -1,0 +1,18 @@
+name: FancyPanel
+version: '1.2.0'
+main: dev.codestuff.fancypanel.FancyPanel
+api-version: '1.21'
+load: STARTUP
+author: FireSmasher
+description: A lightweight web control panel for servers without a real panel like Pterodactyl.
+website: https://codestuff.pages.dev
+folia-supported: false
+commands:
+  fnp:
+    description: FancyPanel main command
+    usage: /fnp <stop|port-set|user|permissions>
+    aliases: [fancypanel]
+permissions:
+  fancypanel.admin:
+    description: Full in-game access to FancyPanel commands
+    default: op

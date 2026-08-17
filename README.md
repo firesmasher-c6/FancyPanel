@@ -1,39 +1,30 @@
-# FancyPanel
+# FancyPanel 1.2.0
 
-**A free, self-hosted web control panel for your Minecraft server — no Pterodactyl, no third-party hosting dashboard, no paywalls.**
+**a free, self-hosted web control panel for your Minecraft server. No Pterodactyl, no third-party hosting dashboard, no paywalls.**
 
-Drop in the plugin, open your server's IP in a browser, and you've got a full control panel: live console, real-time performance graphs, power controls, and a built-in file manager — all running from inside the server itself.
+Drop the plugin in, open your server's IP in a browser, and you've got a full control panel: live console, real-time performance graphs, power controls, a file manager, server configuration, and a plugin installer — all running from inside the server itself.
 
-## Why FancyPanel?
+## Requirements
 
-Most control panels mean setting up Pterodactyl, paying for managed hosting, or exposing SFTP just to edit a config file. FancyPanel skips all of that — it's a plugin. If your server can run Paper, it can run FancyPanel.
+- **Server software:** Paper (or a Paper fork — Purpur, Pufferfish, DivineMC, Leaves, Canvas, etc.)
+- **Minecraft version:** 1.21.1+
+- **Java:** 21 or newer
 
-- **100% free, forever.** No premium tier, no feature paywall.
-- **Self-hosted.** Your panel runs on your server, under your control. Nothing phones home.
-- **Open source.** Nothing hidden — inspect the code, fork it, contribute.
-- **Works on any IP.** Just point a browser at your server's address on the panel port.
+## Installation
 
-## Features
-
-- 🖥️ **Live Console** — real-time log streaming with full ANSI color support, plus a command input for anyone with the right permissions.
-- 📊 **Real-Time Stats** — CPU, memory, storage, TPS, and player count, with live rolling charts right on the dashboard.
-- ⚡ **Power Controls** — start, restart, or kill the server from the browser.
-- 📁 **File Manager** — browse, upload, edit, and organize your server files with a built-in code editor (syntax highlighting included).
-- 🔐 **Tiered Permissions** — create sub-users with scoped access, from read-only viewers to full admins.
-- 🎨 **Polished UI** — a clean, modern dark interface designed to actually be pleasant to use.
-
-## Getting Started
-
-1. Download `FancyPanel.jar` from this page.
+1. Download `FancyPanel.jar` from this release.
 2. Drop it into your server's `plugins/` folder.
 3. Start (or restart) your server.
-4. Open `http://YOUR_SERVER_IP:PORT` in a browser and log in.
+4. Open `http://YOUR_SERVER_IP:PORT`/`http://YOUR_IP_SUBDOMAIN:PORT` in a browser and log in.
 
-Your panel password and access options are configured in `fancypanel.yml`, generated automatically on first launch — check the console output after your first boot for the default login details.
+Your panel password and access options live in `fancypanel.yml`, generated automatically on first launch — check the console output after your first boot for the default login details.
 
-## Permission Tiers
+## What's in 1.1.0
 
-FancyPanel supports multiple access levels, so you can safely hand out panel access to staff without giving everyone full control:
+### Server
+- 📦 **Software Installer** — Install minecraft server software such as paper and purpur.
+
+### Permission Tiers
 
 | Tier    | Console        | Files        | Commands | Power | User Management |
 |---------|----------------|--------------|----------|-------|------------------|
@@ -41,6 +32,11 @@ FancyPanel supports multiple access levels, so you can safely hand out panel acc
 | Staff   | View only      | View + Edit  | ❌       | ❌    | ❌               |
 | Dev     | View + Run     | Full         | ✅       | ✅    | ❌               |
 | Owner   | Full           | Full         | ✅       | ✅    | ✅               |
+
+## Known Limitations
+
+- The `.yml`/`.yaml` config editor only edits simple one-line scalar values (`key: value`). Lists, flow collections (`[...]`/`{...}`), and multi-line block scalars are intentionally left untouched — those still need the Monaco editor.
+- The Configuration tab's auto-detection covers well-known server/software files and one level deep into each plugin's own data folder; deeply nested plugin configs need to be opened manually via the custom path field or the File Manager.
 
 ## Community & Support
 

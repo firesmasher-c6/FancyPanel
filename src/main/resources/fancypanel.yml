@@ -1,0 +1,40 @@
+# ===================================================
+# Fancy Panel | by CodeStuff - FireSmasher
+# Visit our website: https://codestuff.pages.dev
+# Talk with our Ai: https://codercopilot.pages.dev
+# Try Coder: https://modrinth.com/plugin/coder
+# ===================================================
+
+# Commands
+# /fnp stop
+# /fnp port-set <port>
+# There is ONE panel password, stored ONLY in fancypanel-pass.key (as a SHA-256 hash) -
+# it is NOT set here in this yml, and it is NEVER auto-generated. On first boot (or any
+# time fancypanel-pass.key doesn't exist) the panel refuses to start until the SERVER
+# CONSOLE runs:
+#   /fnp password <password>
+# This is console-only - even OWNER/OP cannot set or change it in-game or via the panel.
+# Everyone (owner + every sub-user) uses this same password to log in.
+# Sub-users just give someone a name to log in with, tied to a permission tier - they
+# still type the SAME password to log in.
+# /fnp user add <name> [permission] # registers a sub-user (default permission: REGULAR)
+# /fnp user remove <name> # removes a sub-user
+# /fnp permissions list # Shows all permissions.
+# /fnp user <name> permission grant <permission>
+# /fnp user <name> permission remove <permission>
+#
+# To log in as the owner, leave the username blank on the login screen and enter the
+# password you set with /fnp password. To log in as a sub-user, enter their name +
+# that same password.
+
+# Main Settings
+main:
+  # Enables the plugin
+  enabled: true
+  # Starts the panel at startup
+  immediateStart: true
+  # The extra port that is reserved for FancyPanel to host the panel (default 25565)
+  port: 25565
+  # Protocol the panel binds with. TCP is required for the web UI (HTTP/SSE).
+  # UDP is exposed only for future use (e.g. a companion desktop app) and is currently unused.
+  protocol: TCP
