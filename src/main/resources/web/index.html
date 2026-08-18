@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FancyPanel</title>
+<link rel="icon" type="image/png" href="/assets/icon.png">
+<link rel="stylesheet" id="theme-stylesheet" href="/assets/themes/default.css">
+<script>
+  (function () {
+    var cookies = document.cookie;
+    var modeMatch = cookies.match(/(?:^|;\s*)fp-theme=(dark|light|system)/);
+    var choice = modeMatch ? modeMatch[1] : 'system';
+    var resolved = choice === 'system'
+      ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
+      : choice;
+    document.documentElement.setAttribute('data-theme', resolved);
+
+    var cssMatch = cookies.match(/(?:^|;\s*)fp-theme-css=(default|windows10|windows7|pterodactyl)/);
+    var cssChoice = cssMatch ? cssMatch[1] : 'default';
+    if (cssChoice !== 'default') {
+      document.getElementById('theme-stylesheet').setAttribute('href', '/assets/themes/' + cssChoice + '.css');
+    }
+  })();
+</script>
+</head>
+<body>
+
+<!-- ===================== BOOT LOADING SCREEN ===================== -->
+<div id="boot-loading">
+  <div class="boot-loading-box">
+    <img src="/assets/icon.png" alt="" class="boot-loading-icon">
+    <div class="boot-loading-spinner"></div>
+    <div class="boot-loading-title">Starting FancyPanel…</div>
+    <div class="boot-loading-fact" id="boot-loading-fact"></div>
+  </div>
+</div>
+
+<!-- ===================== LOGIN SCREEN ===================== -->
+<div id="login-screen" class="screen">
+  <div class="login-box">
+    <h1>FancyPanel</h1>
+    <p class="subtitle">Sign in to continue</p>
+    <div id="login-username-wrap">
+      <label>Username</label>
+      <input type="text" id="login-username" autocomplete="username" placeholder="e.g. your sub-user name">
+    </div>
+    <label>Password</label>
+    <input type="password" id="login-password" autocomplete="current-password">
+    <button id="login-btn">Log in</button>
+    <p id="login-error" class="error"></p>
+    <div class="login-promo">
+      <span class="login-promo-line">Powered by <strong>FancyPanel</strong></span>
+      <div class="login-promo-links">
+        <a href="https://codestuff.pages.dev/" target="_blank" rel="noopener noreferrer">By CodeStuff</a>
+        <span class="login-promo-dot">·</span>
+        <a href="https://discord.com/invite/DdujB2ZNKv" target="_blank" rel="noopener noreferrer">Join our Discord</a>
+        <span class="login-promo-dot">·</span>
+        <a href="https://modrinth.com/plugin/coder/" target="_blank" rel="noopener noreferrer">Try Coder!</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MAIN APP ===================== -->
+<div id="app-screen" class="screen hidden">
+  <aside class="sidebar" id="app-sidebar">
+    <div class="brand"><img src="/assets/icon.png" alt="" class="brand-icon"><span class="brand-text">FancyPanel</span></div>
+    <nav>
+      <div class="nav-section" data-section="main">
+        <button class="nav-section-label" data-toggle-section="main">
+          <span class="nav-section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></span>
+          <span class="nav-section-text">Main</span>
+          <svg class="nav-section-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="nav-section-items">
+          <button class="nav-btn active" data-tab="general" title="General">
+            <span class="nav-btn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
+            <span class="nav-btn-text">General</span>
+          </button>
+          <button class="nav-btn" data-tab="console" title="Console">
+            <span class="nav-btn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></span>
+            <span class="nav-btn-text">Console</span>
+          </button>
+          <button class="nav-btn" data-tab="files" title="File Manager">
+            <span class="nav-btn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></span>
+            <span class="nav-btn-text">File Manager</span>
+          </button>
+          <button class="nav-btn hidden" data-tab="notifications" title="Notifications & Updates" id="nav-notifications-btn">
+            <span class="nav-btn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span>
+            <span class="nav-btn-text">Notifications & Updates</span>
+            <span id="notifications-badge" class="nav-badge hidden">0</span>
+          </button>
+        </div>
+      </div>
+      <div class="nav-section" data-section="server">
+        <button class="nav-section-label" data-toggle-section="server">
+          <span class="nav-section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="8" rx="2"/><rect x="2" y="13" width="20" height="8" rx="2"/><line x1="6" y1="7" x2="6.01" y2="7"/><line x1="6" y1="17" x2="6.01" y2="17"/></svg></span>
+          <span class="nav-section-text">Server</span>
+          <svg class="nav-section-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="nav-section-items">
+          <button class="nav-btn" data-tab="server-info" title="Information">
+            <span class="nav-btn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></span>
+            <span class="nav-btn-text">Information</span>
+          </button>
+          <button class="nav-btn" data-tab="startup" title="Startup">
+            <span class="nav-btn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg></span>
+            <span class="nav-btn-text">Startup</span>
+          </button>
+          <button class="nav-btn" data-tab="configuration" title="Configuration">
+            <span class="nav-btn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></span>
+            <span class="nav-btn-text">Configuration</span>
+          </button>
+          <button class="nav-btn" data-tab="plugin-installer" title="Plugin Installer">
+            <span class="nav-btn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg></span>
+            <span class="nav-btn-text">Plugin Installer</span>
+          </button>
+          <button class="nav-btn" data-tab="plugin-manager" title="Plugin Manager">
+            <span class="nav-btn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>
+            <span class="nav-btn-text">Plugin Manager</span>
+          </button>
+          <button class="nav-btn" data-tab="software" title="Software" id="nav-software-btn">
+            <span class="nav-btn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="18" x2="12" y2="21"/></svg></span>
+            <span class="nav-btn-text">Software</span>
+          </button>
+        </div>
+      </div>
+      <div class="nav-section hidden" id="nav-section-admin" data-section="admin">
+        <button class="nav-section-label" data-toggle-section="admin">
+          <span class="nav-section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 4.5-3 8-8 9-5-1-8-4.5-8-9V7Z"/></svg></span>
+          <span class="nav-section-text">Administration</span>
+          <svg class="nav-section-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="nav-section-items">
+          <button class="nav-btn" data-tab="players" title="Player Manager">
+            <span class="nav-btn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+            <span class="nav-btn-text">Player Manager</span>
+          </button>
+          <button class="nav-btn" data-tab="subusers" title="Sub-Users">
+            <span class="nav-btn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h1"/><circle cx="18" cy="17" r="3"/><path d="M18 14.2v.6M18 19.2v.6M20.4 15.6l-.5.3M15.6 18.1l-.5.3M20.4 18.4l-.5-.3M15.6 15.9l-.5-.3"/></svg></span>
+            <span class="nav-btn-text">Sub-Users</span>
+          </button>
+          <button class="nav-btn" data-tab="activity" title="Activity Manager">
+            <span class="nav-btn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>
+            <span class="nav-btn-text">Activity Manager</span>
+          </button>
+        </div>
+      </div>
+      <div class="nav-section" data-section="usersettings">
+        <button class="nav-section-label" data-toggle-section="usersettings">
+          <span class="nav-section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg></span>
+          <span class="nav-section-text">User Settings</span>
+          <svg class="nav-section-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="nav-section-items">
+          <button class="nav-btn" data-tab="themes" title="Themes">
+            <span class="nav-btn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
+            <span class="nav-btn-text">Themes</span>
+          </button>
+          <button class="nav-btn" data-tab="theme-mode" title="Theme Mode">
+            <span class="nav-btn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg></span>
+            <span class="nav-btn-text">Theme Mode</span>
+          </button>
+        </div>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="account-card">
+        <div class="account-avatar" id="whoami-avatar"></div>
+        <div class="account-info">
+          <span class="account-name-row"><span class="account-name" id="whoami-name"></span><span class="account-perm" id="whoami-perm"></span></span>
+          <span class="account-row"><span id="status-dot" class="status-dot"></span><span id="status-text">Connecting…</span></span>
+        </div>
+        <button id="logout-btn" class="account-logout" title="Log out" aria-label="Log out">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
+      </div>
+    </div>
+    <button id="sidebar-toggle-btn" class="sidebar-toggle-btn" title="Collapse sidebar" aria-label="Collapse sidebar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+  </aside>
+
+  <main class="content">
+
+    <div id="promo-banner" class="promo-banner">
+      <span class="promo-banner-text">
+        Powered by <strong>FancyPanel</strong>
+        <a href="https://codestuff.pages.dev/" target="_blank" rel="noopener noreferrer">By CodeStuff</a>
+        <span class="promo-banner-dot">·</span>
+        <a href="https://discord.com/invite/DdujB2ZNKv" target="_blank" rel="noopener noreferrer">Join our Discord</a>
+        <span class="promo-banner-dot">·</span>
+        <a href="https://modrinth.com/plugin/coder/" target="_blank" rel="noopener noreferrer">Try Coder!</a>
+      </span>
+      <button id="promo-banner-close" class="promo-banner-close" aria-label="Dismiss">×</button>
+    </div>
+
+    <!-- ---------- GENERAL TAB ---------- -->
+    <section id="tab-general" class="tab active">
+      <h2>General</h2>
+      <div class="stat-board">
+        <div class="stat-card">
+          <div class="stat-label">CPU</div>
+          <div class="stat-value" id="stat-cpu">--%</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">RAM</div>
+          <div class="stat-value" id="stat-ram">-- / --</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">STORAGE</div>
+          <div class="stat-value" id="stat-storage">-- / --</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">TPS</div>
+          <div class="stat-value" id="stat-tps">--</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">PLAYERS</div>
+          <div class="stat-value" id="stat-players">-- / --</div>
+        </div>
+      </div>
+
+      <div class="power-row">
+        <button class="power-btn start" id="btn-start">Start</button>
+        <button class="power-btn restart" id="btn-restart">Restart</button>
+        <button class="power-btn kill" id="btn-kill">Kill</button>
+      </div>
+
+      <div class="console-embed">
+        <div id="console-general" class="console-output"></div>
+      </div>
+
+      <div class="analytics-board">
+        <div class="analytics-card">
+          <div class="analytics-card-header">
+            <div class="analytics-icon"><svg viewBox="0 0 128 128" width="18" height="18"><g fill="none" stroke="#a970ff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><rect x="34" y="34" width="60" height="60" rx="8" fill="#191d2b"/><rect x="48" y="48" width="32" height="32" rx="3" fill="#8b5cf6" stroke="#c4a0ff"/><path d="M34 48H24M34 64H20M34 80H24"/><path d="M94 48h10M94 64h14M94 80h10"/><path d="M48 34V24M64 34V20M80 34V24"/><path d="M48 94v10M64 94v14M80 94v10"/></g></svg></div>
+            <div>
+              <div class="analytics-title">CPU Load</div>
+              <div class="analytics-subtitle">Processor usage in real-time</div>
+            </div>
+          </div>
+          <div class="analytics-chart-wrap">
+            <div class="analytics-y-labels" id="chart-cpu-labels"></div>
+            <svg class="analytics-chart" id="chart-cpu" viewBox="0 0 300 96" preserveAspectRatio="none"></svg>
+          </div>
+        </div>
+
+        <div class="analytics-card">
+          <div class="analytics-card-header">
+            <div class="analytics-icon">▥</div>
+            <div>
+              <div class="analytics-title">Memory</div>
+              <div class="analytics-subtitle">RAM usage in real-time</div>
+            </div>
+          </div>
+          <div class="analytics-chart-wrap">
+            <div class="analytics-y-labels" id="chart-ram-labels"></div>
+            <svg class="analytics-chart" id="chart-ram" viewBox="0 0 300 96" preserveAspectRatio="none"></svg>
+          </div>
+        </div>
+
+        <div class="analytics-card">
+          <div class="analytics-card-header">
+            <div class="analytics-icon">♥</div>
+            <div>
+              <div class="analytics-title">TPS</div>
+              <div class="analytics-subtitle">Ticks per second in real-time</div>
+            </div>
+          </div>
+          <div class="analytics-chart-wrap">
+            <div class="analytics-y-labels" id="chart-tps-labels"></div>
+            <svg class="analytics-chart" id="chart-tps" viewBox="0 0 300 96" preserveAspectRatio="none"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- CONSOLE TAB ---------- -->
+    <section id="tab-console" class="tab">
+      <h2>Console</h2>
+      <div class="power-row">
+        <button class="power-btn start" id="btn-start-2">Start</button>
+        <button class="power-btn restart" id="btn-restart-2">Restart</button>
+        <button class="power-btn kill" id="btn-kill-2">Kill</button>
+      </div>
+      <div id="console-full" class="console-output big"></div>
+      <div class="console-input-row">
+        <input type="text" id="console-input" placeholder="Type a server command and press Enter... (↑/↓ history, Tab to autocomplete)">
+        <button id="console-send">Send</button>
+      </div>
+    </section>
+
+    <!-- ---------- FILE MANAGER TAB ---------- -->
+    <section id="tab-files" class="tab">
+      <h2>File Manager</h2>
+      <div class="fm-card">
+        <div class="fm-toolbar">
+          <div id="file-path-crumb" class="fm-crumb"></div>
+          <span class="spacer"></span>
+          <button id="file-new-folder" class="fm-btn"><span class="fm-btn-icon">＋</span>New Folder</button>
+          <button id="file-new-file" class="fm-btn"><span class="fm-btn-icon">＋</span>New File</button>
+          <button id="file-from-url-btn" class="fm-btn"><span class="fm-btn-icon">🔗</span>Get Source From URL</button>
+          <button id="file-upload-btn" class="fm-btn fm-btn-accent"><span class="fm-btn-icon">⭱</span>Upload</button>
+          <input type="file" id="file-upload-input" class="hidden">
+        </div>
+        <div class="file-manager">
+          <div class="file-list" id="file-list"></div>
+          <div class="file-editor-wrap hidden" id="file-editor-wrap">
+            <div class="file-editor-toolbar">
+              <span id="file-editor-name"></span>
+              <span class="spacer"></span>
+              <button id="file-editor-fullscreen" title="Open this file in its own full-page tab">⛶ Open in Fullscreen</button>
+              <button id="file-editor-save">Save</button>
+              <button id="file-editor-close">Close</button>
+            </div>
+            <div id="monaco-editor"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- PLAYER MANAGER TAB (Administration, OWNER only) ---------- -->
+    <!-- ---------- SERVER > INFORMATION TAB ---------- -->
+    <section id="tab-server-info" class="tab">
+      <h2>Information</h2>
+      <div class="fm-card">
+        <div class="fm-toolbar">
+          <span class="admin-hint">Static and runtime details about the machine and software running this server.</span>
+          <span class="spacer"></span>
+          <button id="server-info-refresh-btn" class="fm-btn"><span class="fm-btn-icon">↻</span>Refresh</button>
+        </div>
+
+        <div class="info-group-label">Hardware &amp; Resources</div>
+        <div class="info-grid">
+          <div class="info-row"><span class="info-label">CPU Model</span><span class="info-value" id="info-cpu-model">--</span></div>
+          <div class="info-row"><span class="info-label">CPU Cores</span><span class="info-value" id="info-cpu-cores">--</span></div>
+          <div class="info-row"><span class="info-label">CPU Threads</span><span class="info-value" id="info-cpu-threads">--</span></div>
+          <div class="info-row"><span class="info-label">CPU Usage</span><span class="info-value" id="info-cpu-usage">--</span></div>
+        </div>
+        <div class="info-meter">
+          <div class="info-meter-header"><span>System RAM</span><span id="info-ram-summary">--</span></div>
+          <div class="info-meter-track"><div class="info-meter-fill" id="info-ram-fill"></div></div>
+          <div class="info-meter-footer"><span id="info-ram-available">--</span></div>
+        </div>
+        <div class="info-meter">
+          <div class="info-meter-header"><span>Minecraft / JVM Heap</span><span id="info-heap-summary">--</span></div>
+          <div class="info-meter-track"><div class="info-meter-fill" id="info-heap-fill"></div></div>
+          <div class="info-meter-footer"><span id="info-heap-allocated">--</span></div>
+        </div>
+        <div class="info-meter">
+          <div class="info-meter-header"><span>Disk</span><span id="info-disk-summary">--</span></div>
+          <div class="info-meter-track"><div class="info-meter-fill" id="info-disk-fill"></div></div>
+          <div class="info-meter-footer"><span id="info-disk-free">--</span></div>
+        </div>
+
+        <div class="info-group-label">Server Runtime</div>
+        <div class="info-grid">
+          <div class="info-row"><span class="info-label">Server Uptime</span><span class="info-value" id="info-server-uptime">--</span></div>
+          <div class="info-row"><span class="info-label">Server Software</span><span class="info-value" id="info-runtime-software">--</span></div>
+          <div class="info-row"><span class="info-label">Minecraft Version</span><span class="info-value" id="info-runtime-mc-version">--</span></div>
+          <div class="info-row"><span class="info-label">Online Mode</span><span class="info-value" id="info-online-mode">--</span></div>
+          <div class="info-row"><span class="info-label">Whitelist</span><span class="info-value" id="info-whitelist">--</span></div>
+          <div class="info-row"><span class="info-label">Max Players</span><span class="info-value" id="info-max-players">--</span></div>
+          <div class="info-row"><span class="info-label">Online Players</span><span class="info-value" id="info-online-players">--</span></div>
+          <div class="info-row"><span class="info-label">View Distance</span><span class="info-value" id="info-view-distance">--</span></div>
+          <div class="info-row"><span class="info-label">Simulation Distance</span><span class="info-value" id="info-sim-distance">--</span></div>
+          <div class="info-row"><span class="info-label">World Count</span><span class="info-value" id="info-world-count">--</span></div>
+          <div class="info-row"><span class="info-label">Loaded Chunks</span><span class="info-value" id="info-loaded-chunks">--</span></div>
+          <div class="info-row"><span class="info-label">Entity Count</span><span class="info-value" id="info-entity-count">--</span></div>
+          <div class="info-row"><span class="info-label">Loaded Plugins</span><span class="info-value" id="info-loaded-plugins">--</span></div>
+        </div>
+        <div class="info-sublist" id="info-worlds-list"></div>
+
+        <div class="info-group-label">Storage</div>
+        <div class="info-meter">
+          <div class="info-meter-header"><span>Server Disk</span><span id="info-storage-disk-summary">--</span></div>
+          <div class="info-meter-track"><div class="info-meter-fill" id="info-storage-disk-fill"></div></div>
+        </div>
+        <div class="info-grid">
+          <div class="info-row"><span class="info-label">Server Directory Size</span><span class="info-value" id="info-server-dir-size">--</span></div>
+        </div>
+        <div class="storage-folder-list" id="info-storage-folders">
+          <p class="config-empty">Scanning server directory…</p>
+        </div>
+        <div class="storage-largest-files hidden" id="info-storage-largest-wrap">
+          <div class="info-group-label" style="margin-top:16px;">Largest Files</div>
+          <div class="storage-folder-list" id="info-storage-largest"></div>
+        </div>
+
+        <div class="info-group-label">Network</div>
+        <div class="info-grid">
+          <div class="info-row"><span class="info-label">Public IP</span><span class="info-value" id="info-public-ip">--</span></div>
+          <div class="info-row"><span class="info-label">Bind Address</span><span class="info-value" id="info-bind-address">--</span></div>
+          <div class="info-row"><span class="info-label">Server Port</span><span class="info-value" id="info-server-port">--</span></div>
+          <div class="info-row"><span class="info-label">Panel Port</span><span class="info-value" id="info-panel-port">--</span></div>
+        </div>
+
+        <div class="info-group-label">Software</div>
+        <div class="info-grid">
+          <div class="info-row"><span class="info-label">Server Software</span><span class="info-value" id="info-software">--</span></div>
+          <div class="info-row"><span class="info-label">Minecraft Version</span><span class="info-value" id="info-mc-version">--</span></div>
+          <div class="info-row"><span class="info-label">Bukkit Version</span><span class="info-value" id="info-bukkit-version">--</span></div>
+          <div class="info-row"><span class="info-label">Build</span><span class="info-value" id="info-build">--</span></div>
+        </div>
+
+        <div class="info-group-label">Java</div>
+        <div class="info-grid">
+          <div class="info-row"><span class="info-label">Java Version</span><span class="info-value" id="info-java-version">--</span></div>
+          <div class="info-row"><span class="info-label">Vendor</span><span class="info-value" id="info-java-vendor">--</span></div>
+          <div class="info-row"><span class="info-label">JVM</span><span class="info-value" id="info-jvm-name">--</span></div>
+          <div class="info-row"><span class="info-label">JVM Uptime</span><span class="info-value" id="info-jvm-uptime">--</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- SERVER > STARTUP TAB ---------- -->
+    <section id="tab-startup" class="tab">
+      <h2>Startup</h2>
+      <div class="fm-card">
+        <div class="fm-toolbar">
+          <span class="admin-hint">The command used to launch this server, and the Java runtime it's currently executing on.</span>
+          <span class="spacer"></span>
+          <button id="startup-refresh-btn" class="fm-btn"><span class="fm-btn-icon">↻</span>Refresh</button>
+        </div>
+
+        <div class="info-group-label">Startup Command</div>
+        <div class="startup-command-toolbar">
+          <span id="startup-command-filename" class="startup-command-filename startup-command-empty">start.sh not found</span>
+          <span class="spacer"></span>
+          <span id="startup-command-status" class="startup-command-status"></span>
+          <button id="startup-edit-btn" class="fm-btn hidden">Edit</button>
+          <button id="startup-save-btn" class="fm-btn fm-btn-accent hidden">Save</button>
+          <button id="startup-create-btn" class="fm-btn fm-btn-accent hidden">Create Startup Command</button>
+        </div>
+        <div id="startup-command-monaco" class="startup-command-monaco hidden"></div>
+
+        <div class="info-group-label">Java Version Runtime</div>
+        <div class="info-grid">
+          <div class="info-row"><span class="info-label">Java Version</span><span class="info-value" id="startup-java-version">--</span></div>
+          <div class="info-row"><span class="info-label">Vendor</span><span class="info-value" id="startup-java-vendor">--</span></div>
+          <div class="info-row"><span class="info-label">JVM</span><span class="info-value" id="startup-jvm-name">--</span></div>
+        </div>
+      </div>
+
+      <div class="fm-card startup-terms-card">
+        <div class="info-group-label">Terms of Use</div>
+        <p class="startup-terms-text">By using the Startup Command feature, you acknowledge that you cannot hold the author of FancyPanel responsible if anything breaks as a result.</p>
+
+        <div class="info-group-label">Terms and Conditions</div>
+        <p class="startup-terms-text">You take full responsibility for any changes made here — if something breaks, that's on you.</p>
+      </div>
+    </section>
+
+    <!-- ---------- SERVER > CONFIGURATION TAB ---------- -->
+    <section id="tab-configuration" class="tab">
+      <h2>Configuration</h2>
+      <div class="fm-card">
+        <div class="fm-toolbar">
+          <span class="admin-hint">Auto-detected config files for this server, its software, and installed plugins. .properties, .conf, .yml/.yaml, and .xml files open in the editor below; JSON and everything else opens in the file editor.</span>
+          <span class="spacer"></span>
+          <button id="config-refresh-btn" class="fm-btn"><span class="fm-btn-icon">↻</span>Refresh</button>
+        </div>
+        <div class="config-custom-path">
+          <input type="text" id="config-custom-path-input" placeholder="Or open any path, e.g. plugins/SimpleScoreboard/config.yml">
+          <button id="config-custom-path-open" class="fm-btn fm-btn-accent">Open</button>
+        </div>
+        <div id="config-groups" class="config-groups"></div>
+      </div>
+
+      <!-- ---------- .properties files open here instead of the file manager/Monaco ---------- -->
+      <div class="fm-card properties-editor-wrap hidden" id="properties-editor-wrap">
+        <div class="properties-editor-header">
+          <div class="properties-editor-file">
+            <span class="properties-editor-file-icon">▤</span>
+            <div>
+              <div class="properties-editor-file-caption">Current file:</div>
+              <div class="properties-editor-file-name" id="properties-editor-name">--</div>
+            </div>
+          </div>
+          <div class="properties-editor-actions">
+            <button id="properties-editor-save" class="fm-btn fm-btn-accent">Save</button>
+            <button id="properties-editor-close" class="fm-btn">Close</button>
+          </div>
+        </div>
+        <input type="text" id="properties-editor-search" class="properties-editor-search" placeholder="Search settings...">
+        <div id="properties-editor-grid" class="properties-editor-grid"></div>
+      </div>
+    </section>
+
+    <!-- ---------- SERVER > PLUGIN INSTALLER TAB ---------- -->
+    <section id="tab-plugin-installer" class="tab">
+      <h2>Plugin Installer</h2>
+      <div class="fm-card">
+        <div class="plugin-search-row">
+          <div class="custom-select plugin-source-select" id="plugin-source-select">
+            <button type="button" class="custom-select-trigger" id="plugin-source-trigger">
+              <span>Modrinth</span>
+              <span class="custom-select-chevron">▾</span>
+            </button>
+            <div class="custom-select-panel hidden" id="plugin-source-panel"></div>
+          </div>
+          <input type="text" id="plugin-search-input" placeholder="Search plugins on Modrinth…">
+          <button id="plugin-search-btn" class="fm-btn fm-btn-accent">Search</button>
+        </div>
+
+        <div class="plugin-upload-card" id="plugin-upload-card">
+          <div class="plugin-upload-icon">⭱</div>
+          <div class="plugin-upload-text">
+            <strong>Upload a .jar</strong>
+            <span>or drag and drop to install a plugin</span>
+          </div>
+          <button id="plugin-upload-btn" class="fm-btn fm-btn-accent">Choose File</button>
+          <input type="file" id="plugin-upload-input" class="hidden" accept=".jar">
+        </div>
+
+        <div id="plugin-search-results" class="plugin-card-grid"></div>
+      </div>
+    </section>
+
+    <!-- ---------- SERVER > PLUGIN MANAGER TAB ---------- -->
+    <section id="tab-plugin-manager" class="tab">
+      <h2>Plugin Manager</h2>
+      <div class="fm-card">
+        <div class="fm-toolbar">
+          <span class="admin-hint">Every jar found in plugins/, whether Bukkit currently has it loaded or not.</span>
+          <span class="spacer"></span>
+          <button id="plugin-manager-refresh-btn" class="fm-btn"><span class="fm-btn-icon">↻</span>Refresh</button>
+        </div>
+        <div id="plugin-manager-grid" class="plugin-card-grid"></div>
+      </div>
+    </section>
+
+    <!-- ---------- SERVER > SOFTWARE TAB (Owner only) ---------- -->
+    <section id="tab-software" class="tab">
+      <h2>Software</h2>
+      <div class="fm-card">
+        <span class="admin-hint">Choose the server software this server runs on. Installing replaces server.jar - the server must be stopped and restarted afterward to boot on the new software.</span>
+        <div id="software-card-grid" class="software-card-grid"></div>
+      </div>
+    </section>
+
+    <!-- ---------- NOTIFICATIONS & UPDATES TAB (Main, DEV and above) ---------- -->
+    <section id="tab-notifications" class="tab">
+      <h2>Notifications &amp; Updates</h2>
+
+      <div class="fm-card">
+        <div class="fm-toolbar">
+          <span class="admin-hint">Panel notifications - new version alerts and other heads-up messages land here.</span>
+          <span class="spacer"></span>
+          <button id="notifications-refresh-btn" class="fm-btn"><span class="fm-btn-icon">↻</span>Refresh</button>
+        </div>
+        <div id="notifications-list" class="notif-list"></div>
+        <div id="notifications-empty" class="notif-empty hidden">You're all caught up - no notifications right now.</div>
+      </div>
+
+      <div class="fm-card">
+        <div class="webhook-card-head">
+          <div>
+            <h3 class="webhook-card-title">Discord Webhook</h3>
+            <span class="admin-hint">Connect a Discord webhook to automatically forward panel notifications there as embed messages.</span>
+          </div>
+          <div id="webhook-status" class="webhook-status">
+            <span class="status-dot offline" id="webhook-status-dot"></span>
+            <span id="webhook-status-text">Not connected</span>
+          </div>
+        </div>
+        <div class="webhook-card-body">
+          <label for="webhook-url-input">Webhook URL</label>
+          <input type="text" id="webhook-url-input" placeholder="https://discord.com/api/webhooks/…">
+          <div class="webhook-card-actions">
+            <button id="webhook-save-btn" class="fm-btn fm-btn-accent">Connect</button>
+            <button id="webhook-test-btn" class="fm-btn">Send Test</button>
+            <button id="webhook-remove-btn" class="fm-btn fm-btn-danger">Disconnect</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-players" class="tab">
+      <h2>Player Manager</h2>
+      <div class="fm-card">
+        <div class="fm-toolbar">
+          <span class="admin-hint">Everyone currently online, with quick moderation actions.</span>
+          <span class="spacer"></span>
+          <button id="players-refresh-btn" class="fm-btn"><span class="fm-btn-icon">↻</span>Refresh</button>
+        </div>
+        <table class="admin-table">
+          <colgroup>
+            <col style="width:32%">
+            <col style="width:16%">
+            <col style="width:12%">
+            <col style="width:18%">
+            <col style="width:22%">
+          </colgroup>
+          <thead>
+            <tr><th>Player</th><th>World</th><th>Ping</th><th>Game Mode</th><th></th></tr>
+          </thead>
+          <tbody id="players-list"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ---------- SUB-USERS TAB (Administration, OWNER only) ---------- -->
+    <section id="tab-subusers" class="tab">
+      <h2>Sub-Users</h2>
+      <div class="fm-card">
+        <div class="fm-toolbar">
+          <span class="admin-hint">Everyone signs in with the same panel password - a sub-user just gives someone a name to log in with so their session comes back with a specific permission tier instead of Owner.</span>
+          <span class="spacer"></span>
+          <button id="subuser-add-btn" class="fm-btn fm-btn-accent"><span class="fm-btn-icon">＋</span>Add Sub-User</button>
+        </div>
+        <table class="admin-table">
+          <colgroup>
+            <col style="width:55%">
+            <col style="width:23%">
+            <col style="width:22%">
+          </colgroup>
+          <thead>
+            <tr><th>Username</th><th>Permission</th><th></th></tr>
+          </thead>
+          <tbody id="subuser-list"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ---------- ACTIVITY MANAGER TAB (Administration, OWNER only) ---------- -->
+    <section id="tab-activity" class="tab">
+      <h2>Activity Manager</h2>
+      <div class="fm-card">
+        <div class="fm-toolbar">
+          <span class="admin-hint">Every action taken through the panel by any user or sub-user, most recent first.</span>
+          <span class="spacer"></span>
+          <button id="activity-refresh-btn" class="fm-btn"><span class="fm-btn-icon">↻</span>Refresh</button>
+        </div>
+        <div id="activity-timeline" class="activity-timeline"></div>
+      </div>
+    </section>
+
+    <!-- ---------- THEMES TAB (User Settings) ---------- -->
+    <section id="tab-themes" class="tab">
+      <h2>Themes</h2>
+      <div class="fm-card">
+        <div class="fm-toolbar">
+          <span class="admin-hint">Choose a visual theme. This is saved only in a cookie on this browser.</span>
+        </div>
+        <div class="theme-option-group" id="theme-css-group">
+          <button class="theme-option" data-theme-css="default">
+            <span class="theme-option-swatch theme-option-swatch-default">
+              <img class="theme-option-icon" src="/assets/icon.png" alt="" style="width:20px;height:20px;object-fit:contain;">
+            </span>
+            <span class="theme-option-text">
+              <span class="theme-option-title">Default</span>
+              <span class="theme-option-desc">FancyPanel's standard look</span>
+            </span>
+          </button>
+          <button class="theme-option" data-theme-css="windows10">
+            <span class="theme-option-swatch theme-option-swatch-win10">
+              <svg class="theme-option-icon" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" style="width:20px;height:20px;color:#fff;">
+                <title>windows [#174]</title>
+                <g transform="translate(-60.000000, -7439.000000)" fill="currentColor">
+                  <g transform="translate(56.000000, 160.000000)">
+                    <path d="M13.1458647,7289.43426 C13.1508772,7291.43316 13.1568922,7294.82929 13.1619048,7297.46884 C16.7759398,7297.95757 20.3899749,7298.4613 23.997995,7299 C23.997995,7295.84873 24.002005,7292.71146 23.997995,7289.71311 C20.3809524,7289.71311 16.7649123,7289.43426 13.1458647,7289.43426 M4,7289.43526 L4,7296.22153 C6.72581454,7296.58933 9.45162907,7296.94113 12.1724311,7297.34291 C12.1774436,7294.71736 12.1704261,7292.0908 12.1704261,7289.46524 C9.44661654,7289.47024 6.72380952,7289.42627 4,7289.43526 M4,7281.84344 L4,7288.61071 C6.72581454,7288.61771 9.45162907,7288.57673 12.1774436,7288.57973 C12.1754386,7285.96017 12.1754386,7283.34361 12.1724311,7280.72405 C9.44461153,7281.06486 6.71679198,7281.42567 4,7281.84344 M24,7288.47179 C20.3879699,7288.48578 16.7759398,7288.54075 13.1619048,7288.55175 C13.1598997,7285.88921 13.1598997,7283.22967 13.1619048,7280.56914 C16.7689223,7280.01844 20.3839599,7279.50072 23.997995,7279 C24,7282.15826 23.997995,7285.31353 24,7288.47179"/>
+                  </g>
+                </g>
+              </svg>
+            </span>
+            <span class="theme-option-text">
+              <span class="theme-option-title">Windows 10</span>
+              <span class="theme-option-desc">Flat, square, Windows-blue styling</span>
+            </span>
+          </button>
+          <button class="theme-option" data-theme-css="pterodactyl">
+            <span class="theme-option-swatch theme-option-swatch-pterodactyl">
+              <svg class="theme-option-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="width:20px;height:20px;color:#fff;" fill="currentColor">
+                <title>pterodactyl</title>
+                <path d="M12 2 L20 9 L17 9 L17 15 L20 15 L12 22 L4 15 L7 15 L7 9 L4 9 Z"/>
+              </svg>
+            </span>
+            <span class="theme-option-text">
+              <span class="theme-option-title">Pterodactyl</span>
+              <span class="theme-option-desc">The default Pterodactyl panel look</span>
+            </span>
+          </button>
+          <button class="theme-option" data-theme-css="windows7">
+            <span class="theme-option-swatch theme-option-swatch-win7">
+              <img class="theme-option-icon" src="https://www.freeiconspng.com/uploads/windows-7-icon-11.png" alt="" style="width:20px;height:20px;object-fit:contain;">
+            </span>
+            <span class="theme-option-text">
+              <span class="theme-option-title">Windows 7</span>
+              <span class="theme-option-desc">Aero, the old windows-7 look.</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- THEME MODE TAB (User Settings) ---------- -->
+    <section id="tab-theme-mode" class="tab">
+      <h2>Theme Mode</h2>
+      <div class="fm-card">
+        <div class="fm-toolbar">
+          <span class="admin-hint">Choose how FancyPanel looks. This is saved only in a cookie on this browser.</span>
+        </div>
+        <div class="theme-option-group" id="theme-option-group">
+          <button class="theme-option" data-theme-choice="dark">
+            <span class="theme-option-swatch theme-option-swatch-dark"></span>
+            <span class="theme-option-text">
+              <span class="theme-option-title">Dark Mode</span>
+              <span class="theme-option-desc">Dark background, easy on the eyes</span>
+            </span>
+          </button>
+          <button class="theme-option" data-theme-choice="light">
+            <span class="theme-option-swatch theme-option-swatch-light"></span>
+            <span class="theme-option-text">
+              <span class="theme-option-title">Light Mode</span>
+              <span class="theme-option-desc">Bright background, high contrast</span>
+            </span>
+          </button>
+          <button class="theme-option" data-theme-choice="system">
+            <span class="theme-option-swatch theme-option-swatch-system"></span>
+            <span class="theme-option-text">
+              <span class="theme-option-title">Use system default</span>
+              <span class="theme-option-desc">Follows your OS appearance setting</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ---------- File manager context menu ---------- -->
+<div id="fm-context-menu" class="context-menu hidden">
+  <button class="context-menu-item" id="fm-ctx-open">Open</button>
+  <button class="context-menu-item" id="fm-ctx-download">Download</button>
+  <button class="context-menu-item" id="fm-ctx-rename">Rename</button>
+  <div class="context-menu-sep"></div>
+  <button class="context-menu-item context-menu-danger" id="fm-ctx-delete">Delete</button>
+</div>
+
+<!-- ---------- Add sub-user modal ---------- -->
+<div id="subuser-modal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <h3>Add Sub-User</h3>
+    <label>Username</label>
+    <input type="text" id="subuser-modal-username" placeholder="e.g. moderator1">
+    <label>Permission</label>
+    <select id="subuser-modal-permission">
+      <option value="REGULAR">Regular</option>
+      <option value="STAFF">Staff</option>
+      <option value="DEV">Dev</option>
+      <option value="OWNER">Owner</option>
+    </select>
+    <p id="subuser-modal-error" class="error"></p>
+    <div class="modal-actions">
+      <button id="subuser-modal-cancel" class="fm-btn">Cancel</button>
+      <button id="subuser-modal-save" class="fm-btn fm-btn-accent">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- ---------- Plugin install (choose version) modal ---------- -->
+<div id="plugin-install-modal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <h3 id="plugin-install-title">Install Plugin</h3>
+
+    <label>Select Platform</label>
+    <div class="custom-select" id="plugin-install-platform-select">
+      <button type="button" class="custom-select-trigger" id="plugin-install-platform-trigger">
+        <span>Choose Platform…</span>
+        <span class="custom-select-chevron">▾</span>
+      </button>
+      <div class="custom-select-panel hidden" id="plugin-install-platform-panel"></div>
+    </div>
+
+    <label>Select Version Label</label>
+    <div class="custom-select" id="plugin-install-version-select">
+      <button type="button" class="custom-select-trigger" id="plugin-install-version-trigger" disabled>
+        <span>Choose a platform first…</span>
+        <span class="custom-select-chevron">▾</span>
+      </button>
+      <div class="custom-select-panel hidden" id="plugin-install-version-panel"></div>
+    </div>
+
+    <div id="plugin-install-version-meta" class="plugin-install-meta"></div>
+    <p id="plugin-install-error" class="error"></p>
+    <div class="modal-actions">
+      <button id="plugin-install-cancel" class="fm-btn">Cancel</button>
+      <button id="plugin-install-confirm" class="fm-btn fm-btn-accent" disabled>Install</button>
+    </div>
+  </div>
+</div>
+
+<!-- ---------- Plugin delete / clear-data confirmation modal ---------- -->
+<div id="plugin-confirm-modal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <h3 id="plugin-confirm-title">Delete Plugin</h3>
+    <p id="plugin-confirm-body" class="plugin-confirm-body"></p>
+    <div class="plugin-confirm-paths" id="plugin-confirm-paths"></div>
+    <p id="plugin-confirm-error" class="error"></p>
+    <div class="modal-actions">
+      <button id="plugin-confirm-cancel" class="fm-btn">Cancel</button>
+      <button id="plugin-confirm-danger" class="fm-btn admin-remove-btn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ---------- Software - "this software isn't a FancyPanel-compatible plugin platform" warning ---------- -->
+<div id="software-incompatible-modal" class="modal-overlay hidden">
+  <div class="modal-box software-modal-box">
+    <h3 id="software-incompatible-title">Heads up</h3>
+    <p class="software-modal-warning">
+      <strong id="software-incompatible-name">This software</strong> does not support Bukkit/Spigot plugins, and FancyPanel is a Bukkit plugin.
+      Switching to it means <strong>FancyPanel will stop working</strong> after the next restart - there will be no panel to switch back with
+      from inside the app. You would need to reinstall Paper or Purpur (or restore the old server.jar from the backup FancyPanel makes)
+      and start the server again to get FancyPanel back.
+    </p>
+    <p id="software-incompatible-detail" class="software-modal-warning software-modal-detail"></p>
+    <div class="modal-actions">
+      <button id="software-incompatible-cancel" class="fm-btn">Cancel</button>
+      <button id="software-incompatible-continue" class="fm-btn admin-remove-btn">I understand, continue</button>
+    </div>
+  </div>
+</div>
+
+<!-- ---------- Software - choose version + confirm the server.jar swap ---------- -->
+<div id="software-install-modal" class="modal-overlay hidden">
+  <div class="modal-box software-modal-box">
+    <h3 id="software-install-title">Install Software</h3>
+
+    <label>Select Minecraft Version</label>
+    <div class="custom-select" id="software-install-version-select">
+      <button type="button" class="custom-select-trigger" id="software-install-version-trigger">
+        <span>Loading versions…</span>
+        <span class="custom-select-chevron">▾</span>
+      </button>
+      <div class="custom-select-panel hidden" id="software-install-version-panel"></div>
+    </div>
+
+    <p class="software-modal-warning">
+      Installing will back up the current <code>server.jar</code> to <code>server.jar.bak</code>, then delete it and
+      replace it with the version you pick here. The server must be stopped and restarted afterward to boot on it.
+    </p>
+    <p id="software-install-error" class="error"></p>
+    <div class="modal-actions">
+      <button id="software-install-cancel" class="fm-btn">Cancel</button>
+      <button id="software-install-confirm" class="fm-btn fm-btn-accent" disabled>Install</button>
+    </div>
+  </div>
+</div>
+
+<!-- ---------- File Manager - Get Source From URL ---------- -->
+<div id="file-from-url-modal" class="modal-overlay hidden">
+  <div class="modal-box software-modal-box">
+    <h3>Get Source From URL</h3>
+
+    <label for="file-from-url-input">Enter the direct URL of the file</label>
+    <input type="text" id="file-from-url-input" placeholder="https://github.com/firesmasher-c6/Coder/releases/download/1.2.0/FancyPanel-1.2.0.jar">
+
+    <label for="file-from-url-path">Save to path <span class="fm-hint-inline">(relative to the server root)</span></label>
+    <input type="text" id="file-from-url-path" placeholder="home/container/plugins/">
+
+    <div class="fm-from-url-name-row">
+      <div>
+        <label for="file-from-url-name">Filename</label>
+        <input type="text" id="file-from-url-name" placeholder="FancyPanel-1.2.0">
+      </div>
+      <div class="fm-from-url-ext">
+        <label for="file-from-url-ext">Extension</label>
+        <input type="text" id="file-from-url-ext" placeholder="jar">
+      </div>
+    </div>
+
+    <p class="software-modal-warning">Only <code>http://</code> and <code>https://</code> URLs are accepted, and downloads are capped at <strong>50 MB</strong>.</p>
+    <p id="file-from-url-error" class="error"></p>
+    <div class="modal-actions">
+      <button id="file-from-url-cancel" class="fm-btn">Cancel</button>
+      <button id="file-from-url-confirm" class="fm-btn fm-btn-accent">Download</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.49.0/min/vs/loader.min.js"></script>
+<script src="/file-icons.js"></script>
+<script src="/boot-loading.js"></script>
+<script src="/modal.js"></script>
+<script src="/discord-webhook.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

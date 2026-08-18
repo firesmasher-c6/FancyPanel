@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>404 — Not Found | FancyPanel</title>
+<link rel="icon" type="image/png" href="/assets/icon.png">
+<link rel="stylesheet" id="theme-stylesheet" href="/assets/themes/default.css">
+<script>
+  (function () {
+    var cookies = document.cookie;
+    var modeMatch = cookies.match(/(?:^|;\s*)fp-theme=(dark|light|system)/);
+    var choice = modeMatch ? modeMatch[1] : 'system';
+    var resolved = choice === 'system'
+      ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
+      : choice;
+    document.documentElement.setAttribute('data-theme', resolved);
+
+    var cssMatch = cookies.match(/(?:^|;\s*)fp-theme-css=(default|windows10|windows7|pterodactyl)/);
+    var cssChoice = cssMatch ? cssMatch[1] : 'default';
+    if (cssChoice !== 'default') {
+      document.getElementById('theme-stylesheet').setAttribute('href', '/assets/themes/' + cssChoice + '.css');
+    }
+  })();
+</script>
+<style>
+  body { overflow: auto; display: flex; align-items: center; justify-content: center; }
+  .nf-box {
+    background: linear-gradient(180deg, var(--card), var(--bg-alt));
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 44px 40px;
+    width: 420px;
+    max-width: calc(100vw - 32px);
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.45), 0 0 0 1px rgba(255,255,255,0.02) inset;
+    animation: rise-in 450ms var(--ease-spring);
+  }
+  .nf-code {
+    font-size: 64px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    margin: 0 0 6px;
+    background: linear-gradient(135deg, #d9c5ff, var(--accent));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .nf-title { margin: 0 0 10px; font-size: 17px; font-weight: 700; color: var(--text); }
+  .nf-message { margin: 0 0 26px; font-size: 13.5px; color: var(--text-dim); line-height: 1.55; }
+  .nf-path {
+    display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: bottom;
+    font-family: 'Cascadia Code', 'SF Mono', Consolas, monospace;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 2px 8px;
+    color: var(--text);
+  }
+  .nf-actions { display: flex; gap: 10px; justify-content: center; }
+  .nf-btn {
+    padding: 11px 20px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 13.5px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 120ms var(--ease-out), filter 120ms var(--ease-out);
+  }
+  .nf-btn:active { transform: scale(0.97); }
+  .nf-btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+    color: #fff;
+    box-shadow: 0 4px 16px var(--accent-glow);
+  }
+  .nf-btn-primary:hover { filter: brightness(1.08); }
+  .nf-btn-secondary {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .nf-btn-secondary:hover { background: var(--card-hover); }
+  .nf-fact {
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border-soft);
+    font-size: 12px;
+    color: var(--text-faint);
+    line-height: 1.5;
+  }
+  .nf-fact strong { color: var(--text-dim); }
+</style>
+</head>
+<body>
+
+<div class="nf-box">
+  <p class="nf-code">404</p>
+  <h1 class="nf-title">This page went and unloaded itself</h1>
+  <p class="nf-message">
+    Nothing lives at <span class="nf-path" id="nf-path">this URL</span>. It may have been moved, deleted,
+    or never existed in the first place.
+  </p>
+  <div class="nf-actions">
+    <a class="nf-btn nf-btn-primary" href="/">Back to the panel</a>
+    <a class="nf-btn nf-btn-secondary" href="https://discord.com/invite/DdujB2ZNKv" target="_blank" rel="noopener noreferrer">Get help on Discord</a>
+  </div>
+  <p class="nf-fact" id="nf-fact"></p>
+</div>
+
+<script>
+  document.getElementById('nf-path').textContent = location.pathname || '/';
+
+  var FACTS = [
+    'Did you know FancyPanel was built for servers that don\'t have a real server panel?',
+    'A 404 here just means the panel\'s built-in web server couldn\'t find that file - your Minecraft server is almost certainly fine.',
+    'Every page in FancyPanel, including this one, ships inside the plugin jar itself - there\'s no separate web app to deploy.',
+    'If you followed a link to get here, it\'s worth double-checking it - panel URLs are case-sensitive.',
+    'The file editor lives at /editor/files/&lt;path&gt; - a typo\'d path there is the most common way to land on this page.',
+  ];
+  document.getElementById('nf-fact').innerHTML =
+    '<strong>Fun fact:</strong> ' + FACTS[Math.floor(Math.random() * FACTS.length)];
+</script>
+</body>
+</html>

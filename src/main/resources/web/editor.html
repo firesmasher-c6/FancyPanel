@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FancyPanel — Fullscreen Editor</title>
+<link rel="icon" type="image/png" href="/assets/icon.png">
+<link rel="stylesheet" id="theme-stylesheet" href="/assets/themes/default.css">
+<script>
+  (function () {
+    var cookies = document.cookie;
+    var modeMatch = cookies.match(/(?:^|;\s*)fp-theme=(dark|light|system)/);
+    var choice = modeMatch ? modeMatch[1] : 'system';
+    var resolved = choice === 'system'
+      ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
+      : choice;
+    document.documentElement.setAttribute('data-theme', resolved);
+
+    var cssMatch = cookies.match(/(?:^|;\s*)fp-theme-css=(default|windows10|windows7|pterodactyl)/);
+    var cssChoice = cssMatch ? cssMatch[1] : 'default';
+    if (cssChoice !== 'default') {
+      document.getElementById('theme-stylesheet').setAttribute('href', '/assets/themes/' + cssChoice + '.css');
+    }
+  })();
+</script>
+<style>
+  body { overflow: hidden; }
+  .ed-page {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 22px;
+  }
+  .ed-frame {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: linear-gradient(180deg, var(--card), var(--bg-alt));
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+    animation: fade-in 300ms var(--ease-out);
+  }
+  .ed-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .ed-toolbar .ed-icon { width: 22px; height: 22px; border-radius: 6px; flex-shrink: 0; }
+  .ed-name { font-size: 13.5px; font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ed-status { font-size: 11.5px; color: var(--text-faint); }
+  .ed-toolbar .spacer { flex: 1; }
+  .ed-toolbar button, .ed-toolbar a.ed-btn {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 7px 16px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    transition: background 140ms var(--ease-out), transform 120ms var(--ease-out);
+  }
+  .ed-toolbar button:hover, .ed-toolbar a.ed-btn:hover { background: var(--card-hover); }
+  .ed-toolbar button:active, .ed-toolbar a.ed-btn:active { transform: scale(0.96); }
+  .ed-toolbar button#ed-save {
+    background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+    border-color: transparent;
+    box-shadow: 0 3px 12px var(--accent-glow);
+  }
+  .ed-toolbar button#ed-save:hover { filter: brightness(1.08); }
+  .ed-toolbar button:disabled { opacity: 0.4; cursor: not-allowed; }
+  #ed-monaco { flex: 1; min-height: 0; }
+  .ed-empty {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 10px;
+    color: var(--text-dim);
+    font-size: 13.5px;
+    text-align: center;
+    padding: 24px;
+  }
+  .ed-empty a { color: var(--accent); }
+
+  .ed-promo {
+    flex-shrink: 0;
+    margin-top: 14px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-faint);
+  }
+  .ed-promo strong { color: var(--text-dim); font-weight: 700; }
+  .ed-promo a { color: var(--text-faint); text-decoration: none; margin: 0 6px; }
+  .ed-promo a:hover { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<div id="boot-loading">
+  <div class="boot-loading-box">
+    <img src="/assets/icon.png" alt="" class="boot-loading-icon">
+    <div class="boot-loading-spinner"></div>
+    <div class="boot-loading-title">Opening file…</div>
+    <div class="boot-loading-fact" id="boot-loading-fact"></div>
+  </div>
+</div>
+
+<div class="ed-page">
+  <div class="ed-frame">
+    <div class="ed-toolbar">
+      <img class="ed-icon" src="/assets/icon.png" alt="">
+      <div>
+        <div class="ed-name" id="ed-name">Loading…</div>
+        <div class="ed-status" id="ed-status"></div>
+      </div>
+      <span class="spacer"></span>
+      <a class="ed-btn" href="/">← Back to Panel</a>
+      <button id="ed-save" disabled>Save</button>
+    </div>
+    <div id="ed-monaco" class="hidden"></div>
+    <div id="ed-empty" class="ed-empty hidden"></div>
+  </div>
+
+  <div class="ed-promo">
+    Opened in fullscreen mode · Powered by <strong>FancyPanel</strong>
+    <a href="https://codestuff.pages.dev/" target="_blank" rel="noopener noreferrer">By CodeStuff</a>·
+    <a href="https://discord.com/invite/DdujB2ZNKv" target="_blank" rel="noopener noreferrer">Join our Discord</a>·
+    <a href="https://modrinth.com/plugin/coder/" target="_blank" rel="noopener noreferrer">Try Coder!</a>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.49.0/min/vs/loader.js"></script>
+<script src="/boot-loading.js"></script>
+<script src="/modal.js"></script>
+<script src="/editor.js"></script>
+</body>
+</html>
